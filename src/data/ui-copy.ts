@@ -27,7 +27,8 @@ export const textos = {
     pause: "Pausar",
     play: "Reproducir",
     brand: "Marca",
-    xuumielDescription: "Miel de abejas meliponas, elixires y productos de la colmena.",
+    xuumielDescription:
+      "Miel de abejas Meliponas Beecheii y productos, todos con ingredientes naturales.",
     xuujaabDescription:
       "Jabones, cremas, kits y productos de cuidado personal elaborados en el taller.",
     journeyIntro:
@@ -203,7 +204,8 @@ export const textos = {
     pause: "Pause",
     play: "Play",
     brand: "Brand",
-    xuumielDescription: "Melipona bee honey, elixirs and hive products.",
+    xuumielDescription:
+      "Melipona beecheii bee honey and products, all with natural ingredients.",
     xuujaabDescription: "Soaps, creams, kits and personal-care products made in the workshop.",
     journeyIntro:
       "A journey through the origin, culture and environmental education surrounding melipona bees: the forest, the meliponary, the workshop and the hands that carry the knowledge of honey.",
