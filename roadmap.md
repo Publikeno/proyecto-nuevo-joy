@@ -3,8 +3,8 @@
 # Video del inicio en móvil
 
 - [x] Detectar por qué el video se reproduce sin verse.
-- [x] Controlar la visibilidad con estado y mantener reproducción manual en móvil.
-- [x] Comprobar reproducción, pausa y animaciones reducidas en computadora y móvil.
+- [x] Controlar la visibilidad con estado y reproducción automática sin botón.
+- [x] Comprobar reproducción automática sin botón en computadora y móvil, con imagen alternativa si se bloquea.
 
 # Cambios del 11 de noviembre
 

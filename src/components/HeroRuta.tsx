@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import panalImg from "@/assets/ruta/panal.jpg";
 import heroVideoAsset from "@/assets/ruta/ruta-hero.mp4.asset.json";
 import { textos, type Idioma } from "@/data/ui-copy";
@@ -8,14 +6,13 @@ import { textos, type Idioma } from "@/data/ui-copy";
 /**
  * Hero de La Ruta de la Miel.
  * - Fondo con la fotografía real de panal.
- * - Video documental silenciado, en bucle, con control accesible de pausa.
+ * - Video documental silenciado, automático y en bucle, sin controles visibles.
  * - Efecto sobrio de scroll: el hero se reduce conforme baja la página.
- * - prefers-reduced-motion: imagen estática; video solo al pulsar reproducir.
+ * - prefers-reduced-motion: imagen estática, sin reproducción automática.
  */
 export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
   const contenedorRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [reproduciendo, setReproduciendo] = useState(false);
   const [videoVisible, setVideoVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
@@ -40,8 +37,8 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
     if (reduceMotion) {
       video.pause();
     } else {
-      // Mobile browsers may refuse autoplay; the play button remains available.
-      void video.play().catch(() => setReproduciendo(false));
+      // Mobile browsers may refuse autoplay; keep the fallback image visible.
+      void video.play().catch(() => setVideoVisible(false));
     }
   }, [reduceMotion, motionReady]);
 
@@ -70,17 +67,6 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
     };
   }, [reduceMotion]);
 
-  const alternarReproduccion = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      v.muted = true;
-      void v.play().catch(() => setReproduciendo(false));
-    } else {
-      v.pause();
-    }
-  };
-
   return (
     <div ref={contenedorRef} className="relative overflow-hidden">
       <img
@@ -103,12 +89,9 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none ${videoVisible ? "opacity-100" : "opacity-0"}`}
           onPlaying={() => {
             setVideoVisible(true);
-            setReproduciendo(true);
           }}
-          onPause={() => setReproduciendo(false)}
           onError={() => {
             setVideoVisible(false);
-            setReproduciendo(false);
           }}
         />
       <div
@@ -128,21 +111,6 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
         </div>
       </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={alternarReproduccion}
-          aria-label={reproduciendo ? copy.pauseVideo : copy.resumeVideo}
-          aria-pressed={!reproduciendo}
-          className="absolute bottom-4 right-4 h-11 gap-2 rounded-full border border-primary-foreground/40 bg-cacao/60 px-3 py-2 text-xs text-primary-foreground backdrop-blur transition-colors hover:bg-cacao/80 hover:text-primary-foreground"
-        >
-          {reproduciendo ? (
-            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <Play className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          {reproduciendo ? copy.pause : copy.play}
-        </Button>
     </div>
   );
 }
