@@ -19,3 +19,4 @@
 - Refresh catalog overrides on mount, window focus, and periodically while visible so an already-open catalog reflects edits saved in another tab.
 - Public catalog reads return only visible overrides plus identifier-only `catalog_hidden_ids` tombstones; use both in the catalog and checkout so hidden metadata stays private without restoring hidden static products.
 - Read daily visit history through the statistics server function only after verifying the access code on every request; browser storage is a convenience, never authorization.
+- Keep hero video visibility and playback in React state, with a manual play control even under reduced motion; DOM class mutations can be lost on rerenders and mobile autoplay may be blocked.

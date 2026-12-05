@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import panalImg from "@/assets/ruta/panal.jpg";
 import heroVideoAsset from "@/assets/ruta/ruta-hero.mp4.asset.json";
 import { textos, type Idioma } from "@/data/ui-copy";
@@ -9,22 +10,40 @@ import { textos, type Idioma } from "@/data/ui-copy";
  * - Fondo con la fotografía real de panal.
  * - Video documental silenciado, en bucle, con control accesible de pausa.
  * - Efecto sobrio de scroll: el hero se reduce conforme baja la página.
- * - prefers-reduced-motion: solo imagen estática, sin animación ni video.
+ * - prefers-reduced-motion: imagen estática; video solo al pulsar reproducir.
  */
 export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
   const contenedorRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [reproduciendo, setReproduciendo] = useState(true);
+  const [reproduciendo, setReproduciendo] = useState(false);
+  const [videoVisible, setVideoVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [motionReady, setMotionReady] = useState(false);
   const copy = textos[idioma];
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const actualizar = () => setReduceMotion(media.matches);
+    const actualizar = () => {
+      setReduceMotion(media.matches);
+      setMotionReady(true);
+      if (media.matches) setVideoVisible(false);
+    };
     actualizar();
     media.addEventListener("change", actualizar);
     return () => media.removeEventListener("change", actualizar);
   }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !motionReady) return;
+    video.muted = true;
+    if (reduceMotion) {
+      video.pause();
+    } else {
+      // Mobile browsers may refuse autoplay; the play button remains available.
+      void video.play().catch(() => setReproduciendo(false));
+    }
+  }, [reduceMotion, motionReady]);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -55,11 +74,10 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
-      void v.play();
-      setReproduciendo(true);
+      v.muted = true;
+      void v.play().catch(() => setReproduciendo(false));
     } else {
       v.pause();
-      setReproduciendo(false);
     }
   };
 
@@ -72,19 +90,27 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
         height={1000}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      {!reduceMotion && (
         <video
           ref={videoRef}
           src={heroVideoAsset.url}
-          autoPlay
+          autoPlay={motionReady && !reduceMotion}
           muted
           loop
           playsInline
+          preload="auto"
+          poster={panalImg}
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700"
-          onCanPlay={(e) => e.currentTarget.classList.remove("opacity-0")}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none ${videoVisible ? "opacity-100" : "opacity-0"}`}
+          onPlaying={() => {
+            setVideoVisible(true);
+            setReproduciendo(true);
+          }}
+          onPause={() => setReproduciendo(false)}
+          onError={() => {
+            setVideoVisible(false);
+            setReproduciendo(false);
+          }}
         />
-      )}
       <div
         className="absolute inset-0 bg-gradient-to-t from-cacao/85 via-cacao/30 to-cacao/20"
         aria-hidden="true"
@@ -102,13 +128,13 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
         </div>
       </div>
 
-      {!reduceMotion && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={alternarReproduccion}
           aria-label={reproduciendo ? copy.pauseVideo : copy.resumeVideo}
           aria-pressed={!reproduciendo}
-          className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full border border-primary-foreground/40 bg-cacao/60 px-3 py-2 text-xs text-primary-foreground backdrop-blur transition-colors hover:bg-cacao/80"
+          className="absolute bottom-4 right-4 h-11 gap-2 rounded-full border border-primary-foreground/40 bg-cacao/60 px-3 py-2 text-xs text-primary-foreground backdrop-blur transition-colors hover:bg-cacao/80 hover:text-primary-foreground"
         >
           {reproduciendo ? (
             <Pause className="h-3.5 w-3.5" aria-hidden="true" />
@@ -116,8 +142,7 @@ export function HeroRuta({ idioma = "es" }: { idioma?: Idioma }) {
             <Play className="h-3.5 w-3.5" aria-hidden="true" />
           )}
           {reproduciendo ? copy.pause : copy.play}
-        </button>
-      )}
+        </Button>
     </div>
   );
 }

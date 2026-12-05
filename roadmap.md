@@ -1,5 +1,11 @@
 # Opciones para regresar
 
+# Video del inicio en móvil
+
+- [x] Detectar por qué el video se reproduce sin verse.
+- [x] Controlar la visibilidad con estado y mantener reproducción manual en móvil.
+- [x] Comprobar reproducción, pausa y animaciones reducidas en computadora y móvil.
+
 # Cambios del 11 de noviembre
 
 - [x] Quitar Jabón de panal y abeja y Jabón artesanal rosa del catálogo fotográfico.
